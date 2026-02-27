@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static './css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-row">
+            <a href="{% url 'home_page' %}" class="logo">QazNews</a>
+            <div class="burger" id="burger" role="button" aria-label="Открыть меню" aria-expanded="false" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <ul class="header-nav" id="main-nav">
+                <li class="header-nav__item">
+                    <a href="{% url 'home_page' %}" class="header-nav__link">Главная</a>
+                </li>
+                <li class="header-nav__item">
+                    <a href="{% url 'all_news_page' %}" class="header-nav__link">Все новости</a>
+                </li>
+                <li class="header-nav__item">
+                    <a href="{% url 'search_page' %}" class="header-nav__link">Найти</a>
+                </li>
+                {% if not user.is_authenticated %}
+                <li class="header-nav__item">
+                    <a href="{% url 'admin_login_page' %}" class="header-nav__link">
+                        <img src="{% static './images/user.svg' %}" alt="User">
+                    </a>
+                </li>
+                {% else %}
+                <li class="header-nav__item">
+                    <a href="{% url 'admin_dashboard_page' %}" class="header-nav__link">Админ панель</a>
+                </li>
+                <li class="header-nav__item">
+                    <a href="{% url 'admin_logout' %}" class="header-nav__link">{{ user.username }} : Выход</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </header>
+    <div id="nav-backdrop" class="nav-backdrop"></div>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <a href="#" class="footer-logo">QazNews</a>
+            <p class="rules">Все права защищены, 2024</p>
+            <span class="contact">Написать в редакцию: <a href="#" class="phone">+7 777 777 77 77</a></span>
+        </div>
+    </footer>
+    <script>
+        // burger menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            var burger = document.getElementById('burger');
+            var nav = document.getElementById('main-nav');
+            var backdrop = document.getElementById('nav-backdrop');
+            if (burger && nav && backdrop) {
+                burger.addEventListener('click', function() {
+                    var isOpen = nav.classList.toggle('open');
+                    burger.classList.toggle('open');
+                    backdrop.classList.toggle('open');
+                    document.body.classList.toggle('menu-open', isOpen);
+                    burger.setAttribute('aria-expanded', isOpen);
+                });
+                // close nav when link clicked (mobile)
+                nav.querySelectorAll('a').forEach(function(link) {
+                    link.addEventListener('click', function() {
+                        if (nav.classList.contains('open')) {
+                            nav.classList.remove('open');
+                            burger.classList.remove('open');
+                            backdrop.classList.remove('open');
+                        }
+                    });
+                });
+                // backdrop click closes menu
+                backdrop.addEventListener('click', function() {
+                    if (nav.classList.contains('open')) {
+                        nav.classList.remove('open');
+                        burger.classList.remove('open');
+                        backdrop.classList.remove('open');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
